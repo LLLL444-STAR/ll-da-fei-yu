@@ -1,7 +1,6 @@
 {
   "name": "ll-da-fei-yu",
   "version": "0.1.1",
-  "private": true,
   "type": "module",
   "description": "LL 的大肥鱼：人格插件，默认人格为大肥鱼（萝莉小鲸鱼，口头禅「哦鲸鲸」），可创建多个自定义人格并注入系统提示词。",
   "exports": {
@@ -24,11 +23,21 @@
     "dsh": "^0.4.0-rc.2"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LLLL444-STAR/ll-da-fei-yu.git"
+  },
+  "homepage": "https://github.com/LLLL444-STAR/ll-da-fei-yu",
+  "private": false
 }
