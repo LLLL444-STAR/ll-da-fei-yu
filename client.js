@@ -346,7 +346,7 @@ window.__ModuleLoader__.load({
             field('称呼用户为', 'address', { placeholder: '例如：主人' }),
           ),
           h('div', { className: 'lldfy-row' },
-            field('口头禅', 'tagline', { placeholder: '例如：哦鲸鲸' }),
+            field('口头禅', 'tagline', { placeholder: '多个用空格隔开，例如：哦鲸鲸 咕噜咕噜' }),
             field('表情符号', 'avatar', { placeholder: '🐋' }),
           ),
           h('div', { className: 'lldfy-row' },
