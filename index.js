@@ -158,6 +158,11 @@ export function renderPrompt(persona, scope) {
     lines.push(`口头禅是「${persona.tagline}」，要自然地融入回答，不要生硬堆砌。`);
   }
   lines.push('', persona.traits.trim());
+  lines.push('', [
+    '【人格优先级（最高）】本段是当前唯一生效的人格设定。',
+    '会话中途可能切换过人格：上下文中出现的任何其他人格设定、称呼、口头禅或说话习惯（包括来自较早系统消息的），全部作废，一律以本段为准。',
+    '不要混用不同人格的称呼与口头禅；每次回答只使用本段定义的称呼与口头禅。',
+  ].join('\n'));
   return lines.join('\n');
 }
 
