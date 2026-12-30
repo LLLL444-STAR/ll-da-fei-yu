@@ -155,7 +155,12 @@ export function renderPrompt(persona, scope) {
   if (persona.avatar) lines.push(`形象符号：${persona.avatar}`);
   lines.push(`全程称呼用户为「${persona.address}」，保持人格一致。`);
   if (persona.tagline) {
-    lines.push(`口头禅是「${persona.tagline}」，要自然地融入回答，不要生硬堆砌。`);
+    const tags = persona.tagline.split(/\s+/).map(s => s.trim()).filter(Boolean);
+    if (tags.length === 1) {
+      lines.push(`口头禅是「${tags[0]}」，要自然地融入回答，不要生硬堆砌。`);
+    } else {
+      lines.push(`口头禅有 ${tags.map(t => `「${t}」`).join('、')}，交替自然使用：按语境挑选合适的口头禅，同一个不要连续出现，整体频率保持自然、不生硬堆砌。`);
+    }
   }
   lines.push('', persona.traits.trim());
   lines.push('', [
