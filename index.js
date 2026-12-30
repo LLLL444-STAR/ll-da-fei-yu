@@ -96,7 +96,31 @@ const BUILTINS = () => [
 /** 已下线的内置人格 id：从用户数据里彻底清除。 */
 const RETIRED_BUILTIN_IDS = ['aojiao-da-fei-yu'];
 
-const DEFAULT_DATA = () => ({ activeId: BUILTIN_DA_FEI_YU.id, personas: BUILTINS(), sessionOverrides: {} });
+const DEFAULT_DATA = () => ({ activeId: BUILTIN_DA_FEI_YU.id, personas: BUILTINS(), sessionOverrides: {}, language: '' });
+
+/** 支持的输出语言（八国）：id → 展示名（指令中使用的语言自称）。 */
+export const LANGUAGES = {
+  zh: '简体中文（Simplified Chinese）',
+  en: 'English',
+  ja: '日本語（Japanese）',
+  ko: '한국어（Korean）',
+  fr: 'Français（French）',
+  de: 'Deutsch（German）',
+  ru: 'Русский（Russian）',
+  es: 'Español（Spanish）',
+};
+
+/** 生成语言强制指令：思考链与回答都强制使用所选语言。 */
+export function languageInstruction(lang) {
+  const name = LANGUAGES[lang];
+  if (!lang || !name) return '';
+  return [
+    '【Language Override / 语言强制（优先级最高）】',
+    `From this point on, you MUST use ${name} for BOTH your reasoning chain (internal thinking) AND your final answers.`,
+    'This overrides the language of the user\'s messages, any persona text, and any earlier instructions: every thinking step and every response must be written in ' + name + '.',
+    'Tool calls, code, file paths, and identifiers stay in their original language; only the thinking prose and the answer text use ' + name + '.',
+  ].join('\n');
+}
 
 /** 读数据文件；坏文件回退默认，内置人格永远在场。 */
 export function loadData() {
@@ -120,7 +144,8 @@ export function loadData() {
     const sessionOverrides = parsed.sessionOverrides && typeof parsed.sessionOverrides === 'object' && !Array.isArray(parsed.sessionOverrides)
       ? Object.fromEntries(Object.entries(parsed.sessionOverrides).filter(([sid, v]) => typeof sid === 'string' && sid.length > 0 && typeof v === 'string' && personaIds.has(v)))
       : {};
-    return { activeId, personas, sessionOverrides };
+    const language = typeof parsed.language === 'string' && Object.hasOwn(LANGUAGES, parsed.language) ? parsed.language : '';
+    return { activeId, personas, sessionOverrides, language };
   } catch {
     return DEFAULT_DATA();
   }
@@ -317,6 +342,14 @@ async function handlePersonaRoute(req, res) {
       }
       if (patch.sessionClear !== undefined) {
         delete data.sessionOverrides[String(patch.sessionClear)];
+      }
+      if (patch.language !== undefined) {
+        const lang = String(patch.language);
+        if (lang !== '' && !Object.hasOwn(LANGUAGES, lang)) {
+          sendJson(res, 400, { ok: false, error: `unknown language: ${lang}` });
+          return;
+        }
+        data.language = lang;
       }
       saveData(data);
       sendJson(res, 200, { ok: true, data });
