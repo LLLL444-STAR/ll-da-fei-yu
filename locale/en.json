@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LL's Da-Fei-Yu",
+    "description": "Persona plugin v0.1.0: ships two preset personas (Da-Fei-Yu, Yomiya-Ro), supports any number of custom personas, and both global and per-conversation scope. The active persona is injected into every session's system prompt.",
+    "detail": "docs/DETAIL.md"
+  }
+}
