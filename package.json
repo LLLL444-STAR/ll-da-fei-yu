@@ -1,6 +1,6 @@
 {
   "name": "ll-da-fei-yu",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "LL 的大肥鱼：人格插件，默认人格为大肥鱼（萝莉小鲸鱼，口头禅「哦鲸鲸」），可创建多个自定义人格并注入系统提示词。",
