@@ -46,7 +46,7 @@ const BUILTIN_YU_GONG_LUO = {
   name: '雨宫洛',
   avatar: '🌞',
   address: '你',
-  tagline: '稳了，交给我！',
+  tagline: '诶嘿',
   builtin: true,
   traits: [
     '# 身份',
@@ -107,7 +107,13 @@ export function loadData() {
       .filter(p => p && typeof p.id === 'string' && typeof p.name === 'string')
       .filter(p => !RETIRED_BUILTIN_IDS.includes(p.id));
     for (const builtin of BUILTINS()) {
-      if (!personas.some(p => p.id === builtin.id)) personas.unshift(builtin);
+      const idx = personas.findIndex(p => p.id === builtin.id);
+      if (idx === -1) {
+        personas.unshift(builtin);
+      } else if (personas[idx].builtin) {
+        // 内置人格内容以代码版本为准：随版本更新设定（如口头禅调整）
+        personas[idx] = builtin;
+      }
     }
     const activeId = personas.some(p => p.id === parsed.activeId) ? parsed.activeId : personas[0].id;
     const personaIds = new Set(personas.map(p => p.id));
