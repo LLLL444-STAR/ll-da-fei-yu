@@ -16,6 +16,18 @@ window.__ModuleLoader__.load({
 
     const API = '/_dsh/ll-da-fei-yu/personas';
 
+    /** 人格语言：八国语言选项（空字符串 = 跟随默认，不强制）。 */
+    const LANG_OPTIONS = [
+      { id: 'zh', label: '简体中文' },
+      { id: 'en', label: 'English' },
+      { id: 'ja', label: '日本語' },
+      { id: 'ko', label: '한국어' },
+      { id: 'fr', label: 'Français' },
+      { id: 'de', label: 'Deutsch' },
+      { id: 'ru', label: 'Русский' },
+      { id: 'es', label: 'Español' },
+    ];
+
     async function api(method, body) {
       const res = await fetch(API, {
         method,
@@ -110,6 +122,16 @@ window.__ModuleLoader__.load({
           border-radius:10px; margin-bottom:8px; font-size:12px; background:var(--dsw-alias-bg-layer-1); }
         .lldfy-override .lldfy-ov-id { color:var(--dsw-alias-label-secondary); font-family:monospace; font-size:11px;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px; }
+        .lldfy-lang { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--dsw-alias-border-l1);
+          border-radius:12px; background:var(--dsw-alias-bg-layer-1); margin:4px 0 16px; }
+        .lldfy-lang-main { flex:1; min-width:0; }
+        .lldfy-lang-title { font-size:13px; font-weight:600; }
+        .lldfy-lang-desc { font-size:12px; color:var(--dsw-alias-label-secondary); margin-top:2px; line-height:1.4; }
+        .lldfy-select { border:1px solid var(--dsw-alias-border-l1); border-radius:8px; padding:7px 10px;
+          background:var(--dsw-alias-bg-base); color:var(--dsw-alias-label-primary); font-size:13px; font-family:inherit;
+          cursor:pointer; min-width:150px; }
+        .lldfy-select:focus { outline:none; border-color:var(--dsw-alias-brand-primary); }
+        .lldfy-select:disabled { opacity:.5; cursor:default; }
       `);
     }
 
@@ -236,11 +258,29 @@ window.__ModuleLoader__.load({
       const [saving, setSaving] = useState(false);
       const [editing, setEditing] = useState(null); // null=关闭；'new'=新建；其余=人格 id
       const [form, setForm] = useState({ name: '', address: '', tagline: '', avatar: '', traits: '' });
+      const [lang, setLang] = useState('');
 
       const reload = useCallback(() => {
-        api('GET').then(d => { setData(d); setError(''); }).catch(e => setError(e.message));
+        api('GET').then(d => {
+          setData(d);
+          setLang((d && typeof d.language === 'string') ? d.language : '');
+          setError('');
+        }).catch(e => setError(e.message));
       }, []);
       useEffect(() => { reload(); }, [reload]);
+
+      const setLanguage = async (value) => {
+        setSaving(true);
+        setError('');
+        try {
+          setData(await api('PUT', { language: value }));
+          setLang(value);
+        } catch (e) {
+          setError(e.message);
+        } finally {
+          setSaving(false);
+        }
+      };
 
       const beginNew = () => {
         setForm({ name: '', address: '主人', tagline: '', avatar: '🐟', traits: '' });
@@ -383,6 +423,24 @@ window.__ModuleLoader__.load({
           ),
         ),
         !data && !error && h('div', { className: 'lldfy-desc' }, '正在读取人格数据……'),
+
+        h('h3', null, '人格语言'),
+        h('div', { className: 'lldfy-lang' },
+          h('div', { className: 'lldfy-lang-main' },
+            h('div', { className: 'lldfy-lang-title' }, '强制输出语言'),
+            h('div', { className: 'lldfy-lang-desc' },
+              '选中一种语言后，模型的思考链和回答都会强制使用该语言输出；工具调用、代码、文件路径等保持原语言。选「跟随默认」则不强制。'),
+          ),
+          h('select', {
+            className: 'lldfy-select',
+            value: lang || '',
+            disabled: saving || !data,
+            onChange: e => setLanguage(e.target.value),
+          },
+            h('option', { value: '' }, '跟随默认'),
+            ...LANG_OPTIONS.map(opt => h('option', { key: opt.id, value: opt.id }, opt.label)),
+          ),
+        ),
 
         h('h3', null, '仅本对话生效的覆盖'),
         h('p', { className: 'lldfy-desc', style: { marginBottom: 8 } },
